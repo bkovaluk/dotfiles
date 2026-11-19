@@ -51,8 +51,8 @@ iris = '#c4a7e7'
 claude-code = "$claude_model   $git_branch   $claude_context   $claude_cost"
 
 [character]
-success_symbol = '[➜ ](bold foam)'
-error_symbol = '[➜ ](bold love)'
+success_symbol = '[➜  ](bold foam)'
+error_symbol = '[➜  ](bold love)'
 # The arrow is wider than one cell; the trailing space is coloured with it so the tip doesn't render white.
 format = '$symbol'
 
