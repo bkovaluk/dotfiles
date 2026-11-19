@@ -1,0 +1,27 @@
+# ble.sh config (linked to ~/.blerc) — https://github.com/akinomyoga/ble.sh
+# Transient prompt: once a command runs, collapse its prompt to just "➜"
+bleopt prompt_ps1_final='$(starship module character)'
+bleopt prompt_rps1_final=''
+# Starship already shows exit status and duration — silence ble's own marks
+bleopt exec_errexit_mark=
+bleopt exec_elapsed_mark=
+# No audible/visual bell
+bleopt edit_abell=
+bleopt edit_vbell=
+# Autosuggestion (fish-style, accept with →) appears after a short pause
+bleopt complete_auto_delay=100
+
+# Rosé Pine colours for the command line itself
+ble-face -s auto_complete       fg=#6e6a86
+ble-face -s region              bg=#403d52
+ble-face -s syntax_error        fg=#eb6f92,underline
+ble-face -s syntax_comment      fg=#6e6a86
+ble-face -s syntax_quoted       fg=#f6c177
+ble-face -s syntax_quotation    fg=#f6c177,bold
+ble-face -s command_builtin     fg=#c4a7e7
+ble-face -s command_function    fg=#c4a7e7
+ble-face -s command_alias       fg=#9ccfd8
+ble-face -s command_file        fg=#9ccfd8
+ble-face -s command_keyword     fg=#31748f,bold
+ble-face -s filename_directory  fg=#9ccfd8,underline
+ble-face -s varname_unset       fg=#908caa

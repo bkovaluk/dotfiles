@@ -1,0 +1,2 @@
+# rc files source generated and machine-specific paths, and use the usual COMPREPLY idiom
+disable=SC1090,SC1091,SC2207

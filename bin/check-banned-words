@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Block a commit that contains a word from a private list: in a staged file, a file
+# name, the commit message, or the commit identity (name and email).
+#
+# The list is one pattern per line (case-insensitive, extended regex, # for comments)
+# and lives outside this repo so the words themselves are never published:
+#   ~/.config/dotfiles/banned-words      (override with DOTFILES_BANNED_WORDS)
+# Run by pre-commit; see .pre-commit-config.yaml.
+LIST="${DOTFILES_BANNED_WORDS:-$HOME/.config/dotfiles/banned-words}"
+if [ ! -s "$LIST" ]; then
+  echo "banned-words: no list at $LIST, nothing checked" >&2
+  exit 0
+fi
+pattern="$(grep -v -E '^[[:space:]]*(#|$)' "$LIST" | paste -sd'|')"
+[ -n "$pattern" ] || exit 0
+status=0
+
+if [ "${1:-}" = --message ]; then
+  if grep -n -i -E "$pattern" "$2"; then
+    echo "banned-words: found in the commit message" >&2
+    status=1
+  fi
+  exit $status
+fi
+
+identity="$(git var GIT_AUTHOR_IDENT 2>/dev/null) $(git var GIT_COMMITTER_IDENT 2>/dev/null)"
+if printf '%s\n' "$identity" | grep -q -i -E "$pattern"; then
+  echo "banned-words: the commit identity matches the list; this repo commits under the personal one (~/.gitconfig.personal)" >&2
+  status=1
+fi
+for f in "$@"; do
+  if printf '%s\n' "$f" | grep -q -i -E "$pattern"; then
+    echo "banned-words: in the file name $f" >&2
+    status=1
+  fi
+  [ -f "$f" ] || continue
+  if grep -I -H -n -i -E "$pattern" "$f"; then status=1; fi
+done
+exit $status

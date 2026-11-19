@@ -1,0 +1,174 @@
+# Starship — Rosé Pine frame, extended for AWS / K8s / Terraform / Python on WSL
+# Docs: https://starship.rs/config/
+# Previous prompt saved as ~/.config/starship.toml.pastel-backup
+# Icons are written as \u escapes so they survive editors without a Nerd Font.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# WSL: git/file scans under /mnt/c are slow — give commands room, keep scans snappy
+command_timeout = 1000
+scan_timeout = 30
+add_newline = true
+palette = 'rose_pine'
+continuation_prompt = '[│  ](frame)'
+
+# Line 1: ╭─ where ─ git ─ stack ───────── timing, failures, cloud context, clock
+# Line 2: ╰─ ◆
+# The right-hand group is pushed over by $fill, so it needs no ble.sh.
+format = """
+[╭─ ](frame)\
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$golang\
+$rust\
+$terraform\
+$docker_context\
+$fill\
+$cmd_duration\
+$status\
+$aws\
+$kubernetes\
+$time\
+$line_break\
+[╰─ ](frame)$character"""
+
+[palettes.rose_pine]
+base = '#191724'
+frame = '#524f67'
+muted = '#6e6a86'
+text = '#e0def4'
+love = '#eb6f92'
+gold = '#f6c177'
+rose = '#ebbcba'
+pine = '#31748f'
+foam = '#9ccfd8'
+iris = '#c4a7e7'
+
+# Claude Code status line (`starship statusline claude-code`)
+[profiles]
+claude-code = "$claude_model   $git_branch   $claude_context   $claude_cost"
+
+[character]
+success_symbol = '[➜ ](bold foam)'
+error_symbol = '[➜ ](bold love)'
+# The arrow is wider than one cell; the trailing space is coloured with it so the tip doesn't render white.
+format = '$symbol'
+
+[fill]
+symbol = '─'
+style = 'frame'
+
+[directory]
+style = "bold foam"
+format = '[$path]($style)[$read_only]($read_only_style) '
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " "
+read_only_style = "love"
+
+[directory.substitutions]
+"Documents" = "\U000F0219 "
+"Downloads" = " "
+
+[git_branch]
+symbol = " "
+style = "iris"
+format = '[─ ](frame)[$symbol$branch]($style) '
+
+[git_status]
+style = "gold"
+format = '([$all_status$ahead_behind]($style) )'
+
+# ---- stack (rose) ----
+[python]
+symbol = " "
+style = "rose"
+format = "[─ ](frame)[$symbol($version)( \\($virtualenv\\))]($style) "
+
+[nodejs]
+symbol = " "
+style = "rose"
+format = '[─ ](frame)[$symbol($version)]($style) '
+
+[golang]
+symbol = " "
+style = "rose"
+format = '[─ ](frame)[$symbol($version)]($style) '
+
+[rust]
+symbol = " "
+style = "rose"
+format = '[─ ](frame)[$symbol($version)]($style) '
+
+[terraform]
+symbol = "\U000F1062 "
+style = "rose"
+format = '[─ ](frame)[$symbol$workspace]($style) '
+
+[docker_context]
+symbol = " "
+style = "pine"
+format = '[─ ](frame)[$symbol$context]($style) '
+
+# ---- right-hand group ----
+[cmd_duration]
+min_time = 2000
+style = "gold"
+format = " [\U000F051B $duration]($style)"
+
+[status]
+disabled = false
+symbol = "✘ "
+style = "bold love"
+format = ' [$symbol$status]($style)'
+
+[aws]
+symbol = " "
+style = "gold"
+format = " [$symbol($profile)( \\($region\\))( \\[$duration\\])]($style)"
+
+[aws.region_aliases]
+us-east-1 = "use1"
+us-east-2 = "use2"
+us-west-2 = "usw2"
+
+# ---- AWS: shout when in prod ----
+[aws.profile_aliases]
+prod-admin = "‼ PROD-ADMIN ‼"
+prod-admin-ro = "PROD-ro"
+prod-developer = "‼ PROD-DEV ‼"
+
+[kubernetes]
+disabled = false
+symbol = "\U000F10FE "
+style = "foam"
+format = " [ $symbol$context( \\($namespace\\)) ]($style)"
+# Always shown: with 22 StrongDM clusters, knowing the active context matters everywhere
+
+# Make prod contexts impossible to miss: filled red badge
+[[kubernetes.contexts]]
+context_pattern = ".*prod.*"
+style = "bold bg:love fg:base"
+
+[time]
+disabled = false
+time_format = "%R"
+style = "muted"
+format = ' [$time]($style)'
+
+# ---- Claude Code status line: always show the context gauge ----
+[claude_context]
+gauge_full_symbol = "▰"
+gauge_partial_symbol = "▰"
+gauge_empty_symbol = "▱"
+[[claude_context.display]]
+threshold = 0.0
+style = "foam"
+[[claude_context.display]]
+threshold = 60.0
+style = "bold gold"
+[[claude_context.display]]
+threshold = 80.0
+style = "bold love"

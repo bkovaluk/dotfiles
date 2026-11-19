@@ -1,0 +1,25 @@
+# Checks run on every commit (install once with: pre-commit install -t pre-commit -t commit-msg).
+# All hooks are local, so nothing is downloaded.
+repos:
+  - repo: local
+    hooks:
+      - id: banned-words
+        name: no private names (list kept outside the repo)
+        entry: bin/check-banned-words
+        language: script
+        always_run: true
+      - id: banned-words-message
+        name: no private names in the commit message
+        entry: bin/check-banned-words --message
+        language: script
+        stages: [commit-msg]
+      - id: gitleaks
+        name: no secrets (gitleaks)
+        entry: gitleaks protect --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck --severity=warning --shell=bash
+        language: system
+        files: ^(bashrc|install\.sh|bin/[^.]+)$

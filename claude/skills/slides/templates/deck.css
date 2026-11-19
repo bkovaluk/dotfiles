@@ -1,0 +1,112 @@
+/* House presentation look (light): Tailwind grays, Molten Coral accent, blue for fixes.
+   Copy into <root>/project/deck.css and trim what the deck doesn't use. Light only: a
+   dark deck swaps the variables (page #030712, panel #111827, hair #374151, ink #F9FAFB,
+   body #D1D5DB, muted #9CA3AF) and uses the diagram skill's slide-dark theme. */
+:root {
+  --coral: #FF4D55;      /* accent: eyebrows, rules, "before" / problems */
+  --coral-ink: #B91C1C;  /* coral-family text that must pass 4.5:1 on white */
+  --coral-wash: #FFF1F2;
+  --blue: #2563EB;       /* "after" / fixes */
+  --blue-wash: #EFF6FF;
+  --ink: #111827;        /* headings */
+  --body: #4B5563;       /* body copy */
+  --muted: #6B7280;      /* footers, meta */
+  --panel: #F3F4F6;      /* cards, table header */
+  --hair: #E5E7EB;       /* hairlines */
+  --page: #FFFFFF;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+
+section {
+  background: var(--page);
+  padding: 128px 128px 160px;   /* room for the footer band */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Type scale: 96 / 64 / 36 / 30 / 28 / 24 */
+h1 { font-size: 96px; font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); }
+h2 { font-size: 64px; font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); }
+h3 { font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--coral); }
+.lede { font-size: 36px; line-height: 1.45; color: var(--body); width: 1300px; }
+.footer { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: var(--muted); }
+
+/* Cover */
+.cover { justify-content: center; gap: 32px; }
+.cover .rule { width: 160px; height: 4px; background: var(--coral); }
+.cover .meta { font-size: 28px; color: var(--muted); }
+
+/* Native flow rows (before / after lanes of up to 4 short steps) */
+.lanes { display: flex; flex-direction: column; gap: 40px; margin-top: 16px; }
+.lane { display: flex; flex-direction: column; gap: 16px; }
+.lane-label { font-size: 28px; font-weight: 700; }
+.lane-label.before { color: var(--coral-ink); }
+.lane-label.after { color: var(--blue); }
+.row { display: flex; flex-direction: row; align-items: stretch; gap: 16px; }
+.step { flex: 1; background: var(--panel); border: 2px solid var(--hair); border-radius: 12px; padding: 24px 26px; display: flex; flex-direction: column; gap: 8px; }
+.step p { font-size: 24px; line-height: 1.35; color: var(--body); }
+.step.bad { background: var(--coral-wash); border-color: var(--coral); }
+.step.good { background: var(--blue-wash); border-color: var(--blue); }
+.tag { font-size: 24px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.step.bad .tag { color: var(--coral-ink); }
+.step.good .tag { color: var(--blue); }
+.step.same .tag { color: var(--muted); }
+.arrow { width: 44px; height: 22px; align-self: center; background: #9CA3AF; }
+
+/* Comparison table */
+.compare { font-size: 28px; color: var(--ink); width: 1664px; margin-top: 16px; }
+.compare .head { background: var(--panel); }
+.compare .changed { background: var(--coral-wash); }
+
+/* A diagram from the diagram skill under an eyebrow and heading, with the footer band:
+   a 1664 x 640 box, drawn on an 832 x 320 canvas (render.py --slide) */
+.diagram { width: 1664px; height: 640px; object-fit: contain; }
+
+/* Half-width diagram beside text: an 800 x 640 box, drawn on 400 x 320
+   (render.py --slide 800x640) */
+.split { display: grid; grid-template-columns: 800px 800px; gap: 64px; align-items: center; }
+.split .diagram { width: 800px; height: 640px; }
+.split .points { display: flex; flex-direction: column; gap: 24px; }
+.split .points p { font-size: 30px; line-height: 1.4; color: var(--body); }
+
+/* Section divider: a pause between the parts of a longer deck */
+.divider { justify-content: center; gap: 24px; background: var(--panel); }
+.divider h1 { width: 1400px; }
+
+/* Statement: the one sentence the audience should leave with */
+.statement { justify-content: center; gap: 40px; }
+.statement .rule { width: 160px; height: 4px; background: var(--coral); }
+.statement blockquote { margin: 0; width: 1500px; font-size: 64px; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); }
+.statement .meta { font-size: 28px; color: var(--muted); }
+
+/* Stats: up to three measured numbers, each with what it counts and how it was measured */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 40px; }
+.stat { border-top: 4px solid var(--hair); padding-top: 28px; display: flex; flex-direction: column; gap: 12px; }
+.stat .num { font-size: 96px; line-height: 1; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat .what { font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.stat .how { font-size: 24px; line-height: 1.35; color: var(--body); }
+.stat.bad { border-color: var(--coral); }
+.stat.bad .num { color: var(--coral-ink); }
+.stat.good { border-color: var(--blue); }
+.stat.good .num { color: var(--blue); }
+
+/* Phases: a plan in up to four columns, left to right; the tag says the state in words */
+.phases { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 32px; margin-top: 32px; }
+.phase { border-top: 4px solid var(--hair); padding-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.phase p { font-size: 24px; line-height: 1.35; color: var(--body); }
+.phase .tag { color: var(--muted); }
+.phase.done { border-color: var(--blue); }
+.phase.done .tag { color: var(--blue); }
+.phase.now { border-color: var(--ink); }
+.phase.now .tag { color: var(--ink); }
+
+/* Code: the real lines, 12 or fewer, 60 characters or fewer each. .del / .add mark
+   what a change removes and adds; say which in the footer, colour is not enough. */
+.code { margin: 16px 0 0; width: 1664px; box-sizing: border-box; padding: 40px 48px; border-radius: 12px; background: #111827; color: #F3F4F6; font: 28px/1.5 'DejaVu Sans Mono', ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow: hidden; }
+.code .dim { color: #9CA3AF; }
+.code .del { color: #FCA5A5; }
+.code .add { color: #93C5FD; }

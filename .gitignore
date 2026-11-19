@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# Work-only Claude skills stay local, never in this public repo
+claude/skills/strongdm/
+__pycache__/

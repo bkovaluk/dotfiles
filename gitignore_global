@@ -1,0 +1,23 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local env & secrets
+.env
+.env.local
+.envrc
+.direnv/
+
+# Python
+__pycache__/
+.venv/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup

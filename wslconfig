@@ -1,0 +1,6 @@
+# Copied to %USERPROFILE%\.wslconfig by install.sh — apply with `wsl --shutdown`
+[experimental]
+# Hand cached memory back to Windows when WSL is idle
+autoMemoryReclaim=dropcache
+# New virtual disks shrink as files are deleted
+sparseVhd=true

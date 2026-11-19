@@ -1,0 +1,43 @@
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[fetch]
+	prune = true
+[push]
+	autoSetupRemote = true
+[core]
+	pager = delta
+	excludesFile = ~/.gitignore_global
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+	dark = true
+	syntax-theme = rose-pine
+	file-style = "#c4a7e7" bold
+	file-decoration-style = "#524f67" ul
+	hunk-header-style = "#908caa"
+	hunk-header-decoration-style = "#524f67" box
+	minus-style = syntax "#3a1f33"
+	minus-emph-style = syntax "#6e2f4a"
+	plus-style = syntax "#1c3140"
+	plus-emph-style = syntax "#2a5568"
+	line-numbers-minus-style = "#eb6f92"
+	line-numbers-plus-style = "#9ccfd8"
+	line-numbers-zero-style = "#524f67"
+[merge]
+	conflictStyle = zdiff3
+[credential "https://github.com"]
+	helper = 
+	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+[include]
+	path = ~/.gitconfig.local
+# This repo is public and personal: commit under the personal identity, whatever
+# ~/.gitconfig.local says. Must stay after the include above so it wins.
+[includeIf "gitdir:~/dotfiles/"]
+	path = ~/.gitconfig.personal

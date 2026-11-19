@@ -1,0 +1,6 @@
+#!/bin/sh
+# Open a URL or file in Windows' default handler (stand-in for wslu's wslview)
+for a in "$@"; do
+  case "$a" in http*|mailto:*) t="$a" ;; *) t="$(wslpath -w "$a")" ;; esac
+  (cd /mnt/c && cmd.exe /c start "" "$t") >/dev/null 2>&1
+done

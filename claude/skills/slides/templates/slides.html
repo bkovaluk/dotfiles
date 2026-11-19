@@ -1,0 +1,143 @@
+<!-- Slide patterns for $T/deck.css. Each <section> is one project/slides/<id>.html file;
+     the file name is the id. Replace every [bracketed] text. -->
+
+<!-- 1. Cover -->
+<section id="cover" class="cover" data-transition="fade">
+<p class="eyebrow">[TICKET-123 · repo-name]</p>
+<h1>[What Changed]</h1>
+<div class="rule"></div>
+<p class="lede">[The problem in one sentence. What the change does about it in one more.]</p>
+<p class="meta">[PR #N into dev · Month D, YYYY]</p>
+<aside>[Context the speaker needs: why now, what led here.]</aside>
+</section>
+
+<!-- 2. Native before / after lanes: up to 4 short steps each. Tags say the verdict in
+     words; .bad / .good add colour. Use the diagram skill for anything bigger. -->
+<section id="flow" data-transition="fade">
+<p class="eyebrow">[Processing path · what it covers]</p>
+<h2>Before and after [PR #N]</h2>
+<div class="lanes">
+<div class="lane">
+<p class="lane-label before">Before · [where observed]</p>
+<div class="row">
+<div class="step same"><p class="tag">Same</p><h3>[Step]</h3><p>[One fact]</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step bad"><p class="tag">[Crashes]</p><h3>[Step]</h3><p>[What goes wrong]</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step bad"><p class="tag">[Result]</p><h3>[Step]</h3><p>[What comes out]</p></div>
+</div>
+</div>
+<div class="lane">
+<p class="lane-label after">After · [PR #N]</p>
+<div class="row">
+<div class="step same"><p class="tag">Same</p><h3>[Step]</h3><p>[One fact]</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step good"><p class="tag">[Works]</p><h3>[Step]</h3><p>[What it does now]</p></div>
+<x-shape kind="arrow-right" class="arrow"></x-shape>
+<div class="step good"><p class="tag">[Result]</p><h3>[Step]</h3><p>[What comes out]</p></div>
+</div>
+</div>
+</div>
+<p class="footer">[Before: where it was observed. After: how it was verified.]</p>
+<aside>[Walk the top row, then the bottom row.]</aside>
+</section>
+
+<!-- 3. Comparison table: shaded rows (.changed) are what differs. -->
+<section id="compare">
+<p class="eyebrow">[What is compared · on what example]</p>
+<h2>[What a record holds]</h2>
+<table class="compare">
+<tr class="head"><th style="width:30%">Field</th><th style="width:35%">Before</th><th style="width:35%">After</th></tr>
+<tr class="changed"><td>[Field]</td><td>[Before value]</td><td>[After value]</td></tr>
+<tr><td>[Unchanged field]</td><td>[Value]</td><td>[Value]</td></tr>
+</table>
+<p class="footer">Shaded rows change. [How the After column was verified.]</p>
+<aside>[What each shaded row means for the reader.]</aside>
+</section>
+
+<!-- 4. A diagram from the diagram skill, full width: 832 x 320 canvas,
+     render.py --slide. src: the PNG render.py printed, sent as a deck file under
+     project/ds/diagrams/assets/ in the same publish (or /_blob/<id> if uploaded).
+     alt = the head(alt=...) sentence. -->
+<section id="diagram">
+<p class="eyebrow">[What the diagram covers]</p>
+<h2>[Heading]</h2>
+<img class="diagram" src="project/ds/diagrams/assets/[stem]-slide.png" alt="[One sentence naming every step in order.]">
+<p class="footer">[Source of the diagram: code paths, logs, or how verified.]</p>
+<aside>[Walk the diagram left to right, top to bottom.]</aside>
+</section>
+
+<!-- 5. A diagram beside text: 400 x 320 canvas, render.py --slide 800x640. -->
+<section id="diagram-split">
+<p class="eyebrow">[What the diagram covers]</p>
+<h2>[Heading]</h2>
+<div class="split">
+<img class="diagram" src="project/ds/diagrams/assets/[stem]-slide.png" alt="[One sentence naming every step in order.]">
+<div class="points">
+<p>[First point the diagram supports.]</p>
+<p>[Second point.]</p>
+<p>[Third point.]</p>
+</div>
+</div>
+<p class="footer">[Source of the diagram.]</p>
+<aside>[Walk the diagram, then the points.]</aside>
+</section>
+
+<!-- 6. Section divider: only in decks of ten slides or more, between parts. -->
+<section id="part-2" class="divider" data-transition="fade">
+<p class="eyebrow">[Part 2 of 3]</p>
+<h1>[What this part covers]</h1>
+<aside>[One line on why this part follows the last.]</aside>
+</section>
+
+<!-- 7. Statement: the single sentence to remember, at most once or twice per deck.
+     The speaker's or author's own conclusion; a real quote names who said it. -->
+<section id="takeaway" class="statement" data-transition="fade">
+<div class="rule"></div>
+<blockquote>[The one sentence the audience should leave with, 20 words or fewer.]</blockquote>
+<p class="meta">[What it rests on: the test, the measurement, the incident.]</p>
+<aside>[Say it, pause, then give the evidence.]</aside>
+</section>
+
+<!-- 8. Stats: up to three measured numbers. .bad / .good only when the number is a
+     before or an after; .what names the thing counted, .how says how it was measured.
+     A number nobody measured is a [placeholder]. -->
+<section id="numbers">
+<p class="eyebrow">[What was measured · where]</p>
+<h2>[What the numbers show]</h2>
+<div class="stats">
+<div class="stat bad"><p class="num">[48 s]</p><p class="what">[Before: thing measured]</p><p class="how">[How and when it was measured]</p></div>
+<div class="stat good"><p class="num">[3 s]</p><p class="what">[After: thing measured]</p><p class="how">[How and when it was measured]</p></div>
+<div class="stat"><p class="num">[12]</p><p class="what">[A count that gives scale]</p><p class="how">[Where the count comes from]</p></div>
+</div>
+<p class="footer">[Source of every number. What is still unmeasured.]</p>
+<aside>[What each number means for the audience.]</aside>
+</section>
+
+<!-- 9. Phases: a plan or rollout in two to four columns. Tags say the state in words
+     (Done, Now, Next, Later); .done and .now add colour. Dates only if committed. -->
+<section id="plan">
+<p class="eyebrow">[Rollout · what it covers]</p>
+<h2>[Where this goes next]</h2>
+<div class="phases">
+<div class="phase done"><p class="tag">Done</p><h3>[Phase]</h3><p>[What shipped and where it was verified]</p></div>
+<div class="phase now"><p class="tag">Now</p><h3>[Phase]</h3><p>[What is in progress and who has it]</p></div>
+<div class="phase"><p class="tag">Next</p><h3>[Phase]</h3><p>[What it needs before it can start]</p></div>
+<div class="phase"><p class="tag">Later</p><h3>[Phase]</h3><p>[What would make it worth doing]</p></div>
+</div>
+<p class="footer">[What the plan depends on. The ask, if there is one.]</p>
+<aside>[Spend the time on Now and Next.]</aside>
+</section>
+
+<!-- 10. Code: the real lines from the diff or the file, 12 or fewer. Wrap removed
+     lines in <span class="del">, added in <span class="add">, context in "dim". -->
+<section id="code">
+<p class="eyebrow">[path/to/file.py · function]</p>
+<h2>[What the change is, in words]</h2>
+<pre class="code"><span class="dim">[def unchanged_context(...):]</span>
+<span class="del">[-     the line that was wrong]</span>
+<span class="add">[+     the line that replaces it]</span>
+<span class="dim">[      more context]</span></pre>
+<p class="footer">Red lines are removed, blue lines added. [Commit or PR.]</p>
+<aside>[Read the removed line, say why it failed, read the added line.]</aside>
+</section>

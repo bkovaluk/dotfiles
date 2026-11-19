@@ -1,0 +1,13 @@
+# lazygit — Rosé Pine (linked to ~/.config/lazygit/config.yml)
+gui:
+  nerdFontsVersion: "3"
+  theme:
+    activeBorderColor: ['#9ccfd8', bold]
+    inactiveBorderColor: ['#524f67']
+    searchingActiveBorderColor: ['#f6c177', bold]
+    optionsTextColor: ['#c4a7e7']
+    selectedLineBgColor: ['#26233a']
+    cherryPickedCommitFgColor: ['#191724']
+    cherryPickedCommitBgColor: ['#ebbcba']
+    unstagedChangesColor: ['#eb6f92']
+    defaultFgColor: ['#e0def4']
