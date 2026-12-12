@@ -79,6 +79,8 @@ fi
 
 [ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
 export PATH="$HOME/.local/bin:$PATH"
+# shellcheck disable=SC1090  # rustup's cargo/rustc
+[ -f ~/.cargo/env ] && . ~/.cargo/env
 # keg-only DB clients from Homebrew: mysql, psql
 for d in /home/linuxbrew/.linuxbrew/opt/{mysql-client,libpq}/bin; do [ -d "$d" ] && PATH="$d:$PATH"; done
 
@@ -151,7 +153,7 @@ have direnv && eval "$(direnv hook bash)"
 have wslview && export BROWSER=wslview
 # Windows Terminal already opens Ctrl+clicked links; stop Claude Code opening them a second time.
 # Side effect: clicks, drags and hover do nothing inside Claude Code (wheel scrolling still works).
-export CLAUDE_CODE_DISABLE_MOUSE_CLICKS=1
+have wslview && export CLAUDE_CODE_DISABLE_MOUSE_CLICKS=1
 
 # Aliases
 if have eza; then

@@ -68,3 +68,8 @@ brew "shellcheck"
 brew "shfmt"
 # Secret scanner, run as a commit hook
 brew "gitleaks"
+# Microsoft Azure CLI 2.0
+cask "azure-cli"
+# Atlassian CLI (Jira, Confluence)
+tap "atlassian/acli"
+brew "atlassian/acli/acli", trusted: true
