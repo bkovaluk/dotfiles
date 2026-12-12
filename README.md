@@ -15,8 +15,10 @@ and sets it as the Windows Terminal default.
 
 On Fedora, `install.sh` first runs `fedora.sh` (the root half: RPM Fusion, build tools,
 codecs, Docker, Steam and gaming tools, Slack, a user-owned Homebrew prefix), then installs
-the Nerd Font locally and creates a Rosé Pine Konsole profile. The Plasma colour scheme is
-linked but not applied: `plasma-apply-colorscheme RosePine`.
+the Nerd Font locally and creates a Rosé Pine Konsole profile. Inside a Plasma session it
+also runs `plasma/apply.sh` once: Rosé Pine colours, Papirus-Dark icons, Night Light, a floating
+dock plus a slim top bar (`plasma/layout.js`), and the Depth wallpaper. `plasma/apply.sh --force`
+re-applies it, replacing the current panels.
 
 ## What's here
 

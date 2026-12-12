@@ -174,7 +174,9 @@ if ! is_wsl; then
     [ -d ~/Projects/depthclock ] || git clone -q https://github.com/bkovaluk/plasma-depth-wallpaper ~/Projects/depthclock
     ~/Projects/depthclock/install.sh
   fi
-  # Plasma colour scheme (apply with: plasma-apply-colorscheme RosePine)
+  # Plasma look: colours, icons, Night Light, dock + top bar, wallpaper (once; --force to redo)
+  command -v plasmashell >/dev/null && "$D/plasma/apply.sh"
+  # Plasma colour scheme (applied by plasma/apply.sh below)
   link "$D/plasma/RosePine.colors" ~/.local/share/color-schemes/RosePine.colors
   if command -v konsole >/dev/null && [ ! -f ~/.local/share/konsole/Dotfiles.profile ]; then
     mkdir -p ~/.local/share/konsole
