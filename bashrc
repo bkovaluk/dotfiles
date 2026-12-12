@@ -165,6 +165,19 @@ fi
 have eza && alias l='eza -1 --icons --group-directories-first' || alias l='ls -1F'
 have bat     && alias cat='bat --paging=never'
 have lazygit && alias lg=lazygit
+# lsi [files or dirs]: ls for pictures — a grid of thumbnails with file names, right in the terminal
+lsi() {
+  have timg || { echo "lsi needs timg (sudo dnf install timg)"; return 1; }
+  local args=() a
+  for a in "${@:-.}"; do
+    if [ -d "$a" ]; then
+      while IFS= read -r -d '' f; do args+=("$f"); done < <(find "$a" -maxdepth 1 -type f \
+        \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' \) -print0 | sort -z)
+    else args+=("$a"); fi
+  done
+  [ ${#args[@]} -gt 0 ] || { echo "no pictures here"; return 0; }
+  timg --grid=4 --title --center -- "${args[@]}"
+}
 
 # Navigation
 alias ..='cd ..' ...='cd ../..' ....='cd ../../..'

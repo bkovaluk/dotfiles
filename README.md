@@ -31,6 +31,10 @@ linked but not applied: `plasma-apply-colorscheme RosePine`.
 | `claude/skills/*` | `~/.claude/skills/*` (diagram, slides) |
 | `Brewfile`         | `brew bundle` package list |
 
+Fedora extras: `gamemode/gamemode.ini` (→ `~/.config/gamemode.ini`) switches games launched with
+`gamemoderun` onto the `scx_lavd` scheduler; `etc/90-gaming.conf` and `snapper.actions` are
+installed system-wide by `fedora.sh`. `lsi` shows a folder's pictures as thumbnails in the terminal.
+
 Untracked, per machine: `~/.gitconfig.local` (name/email), `~/.bashrc.local` (secrets, overrides).
 
 ## Handy
