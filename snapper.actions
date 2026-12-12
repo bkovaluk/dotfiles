@@ -1,0 +1,10 @@
+# Installed by fedora.sh to /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
+# Takes a snapper pre/post snapshot pair of / around every dnf transaction.
+# Format: callback:package_filter:direction:options:command  (see libdnf5-actions(8))
+
+# Remember the dnf command line for the snapshot description
+pre_transaction::::/usr/bin/sh -c echo\ "tmp.cmd=$(ps\ -o\ command\ --no-headers\ -p\ '${pid}')"
+# Pre snapshot; its number is kept in tmp.snapper_pre_number
+pre_transaction::::/usr/bin/sh -c echo\ "tmp.snapper_pre_number=$(snapper\ create\ -t\ pre\ -c\ number\ -p\ -d\ '${tmp.cmd}')"
+# Post snapshot paired with the pre one, then clear both variables
+post_transaction::::/usr/bin/sh -c [\ -n\ "${tmp.snapper_pre_number}"\ ]\ &&\ snapper\ create\ -t\ post\ --pre-number\ "${tmp.snapper_pre_number}"\ -c\ number\ -d\ "${tmp.cmd}"\ ;\ echo\ tmp.snapper_pre_number\ ;\ echo\ tmp.cmd
