@@ -168,6 +168,12 @@ if ! is_wsl; then
     mkdir -p "$FONTDIR"; unzip -q -o "$tmp/f.zip" 'CaskaydiaCoveNerdFont-*.ttf' -d "$FONTDIR"
     rm -rf "$tmp"; fc-cache -f
   fi
+  link "$D/gamemode/gamemode.ini" ~/.config/gamemode.ini
+  # Depth wallpaper for Plasma (its pictures live in a separate private repo)
+  if command -v plasmashell >/dev/null; then
+    [ -d ~/Projects/depthclock ] || git clone -q https://github.com/bkovaluk/plasma-depth-wallpaper ~/Projects/depthclock
+    ~/Projects/depthclock/install.sh
+  fi
   # Plasma colour scheme (apply with: plasma-apply-colorscheme RosePine)
   link "$D/plasma/RosePine.colors" ~/.local/share/color-schemes/RosePine.colors
   if command -v konsole >/dev/null && [ ! -f ~/.local/share/konsole/Dotfiles.profile ]; then

@@ -21,7 +21,7 @@ dnf upgrade -y --refresh
 
 step "Build tools and dev basics"
 pkgs @development-tools gcc-c++ clang lld cmake pkgconf-pkg-config openssl-devel python3-devel \
-  procps-ng curl file git git-lfs unzip neovim wl-clipboard distrobox librsvg2-tools rsms-inter-fonts papirus-icon-theme
+  procps-ng curl file git git-lfs unzip neovim wl-clipboard distrobox timg librsvg2-tools rsms-inter-fonts papirus-icon-theme
 
 step "Codecs and Intel hardware video decode"
 try dnf swap -y ffmpeg-free ffmpeg --allowerasing
@@ -45,6 +45,19 @@ if [ "$(findmnt -no FSTYPE /)" = btrfs ]; then
   try install -m 644 "$(dirname "$(readlink -f "$0")")/snapper.actions" /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
   try systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
 fi
+
+step "Gaming tuning: sched-ext scheduler for games, ntsync, sysctls"
+# The CachyOS extras that work on Fedora's own signed kernel (no kernel swap, Secure Boot stays on).
+# scx-scheds comes from the CachyOS addons COPR; GameMode starts scx_lavd per game (gamemode/gamemode.ini).
+HERE="$(dirname "$(readlink -f "$0")")"
+try dnf -y copr enable bieszczaders/kernel-cachyos-addons
+try pkgs scx-scheds scx-tools-git
+try install -m 644 "$HERE/etc/90-gaming.conf" /etc/sysctl.d/90-gaming.conf
+try sysctl -q --system
+# ntsync: kernel-side Windows synchronisation primitives, used by recent Proton builds
+echo ntsync > /etc/modules-load.d/ntsync.conf
+try modprobe ntsync
+getent group gamemode >/dev/null && usermod -aG gamemode "$U"
 
 step "Flathub: full catalogue instead of Fedora's filtered subset"
 try flatpak remote-modify --system --no-filter --enable flathub
