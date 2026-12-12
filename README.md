@@ -1,6 +1,6 @@
 # dotfiles
 
-Ubuntu-on-WSL workstation: bash + starship (pastel-powerline), git + delta, AWS/K8s/Terraform tooling.
+Ubuntu-on-WSL or Fedora KDE workstation: bash + starship (pastel-powerline), git + delta, AWS/K8s/Terraform tooling.
 
 ## New machine
 
@@ -12,6 +12,11 @@ git clone <this repo> ~/dotfiles && ~/dotfiles/install.sh
 `install.sh` is idempotent. It installs apt basics, Homebrew + `Brewfile`, starship,
 Docker Engine, symlinks the dotfiles, and on WSL installs CaskaydiaCove Nerd Font
 and sets it as the Windows Terminal default.
+
+On Fedora, `install.sh` first runs `fedora.sh` (the root half: RPM Fusion, build tools,
+codecs, Docker, Steam and gaming tools, Slack, a user-owned Homebrew prefix), then installs
+the Nerd Font locally and creates a Rosé Pine Konsole profile. The Plasma colour scheme is
+linked but not applied: `plasma-apply-colorscheme RosePine`.
 
 ## What's here
 

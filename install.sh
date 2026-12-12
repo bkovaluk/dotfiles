@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Bootstrap a new Ubuntu/WSL workstation from this repo. Safe to re-run.
+# Bootstrap a new Ubuntu/WSL or Fedora workstation from this repo. Safe to re-run.
+# On Fedora the root-only setup lives in fedora.sh (run automatically if needed).
 #   ./install.sh                 # everything
 #   NOPASSWD_SUDO=1 ./install.sh # also enable passwordless sudo for $USER
 set -euo pipefail
@@ -13,9 +14,18 @@ if [ "${NOPASSWD_SUDO:-0}" = 1 ]; then
   sudo chmod 440 "/etc/sudoers.d/$USER" && sudo visudo -c >/dev/null
 fi
 
-step "apt basics"
-sudo apt-get update -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential curl git unzip librsvg2-bin fonts-inter
+if command -v apt-get >/dev/null; then
+  step "apt basics"
+  sudo apt-get update -qq
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential curl git unzip librsvg2-bin fonts-inter
+elif command -v dnf >/dev/null; then
+  step "Fedora system packages (fedora.sh)"
+  if rpm -q gcc make moby-engine >/dev/null 2>&1 && [ -w /home/linuxbrew/.linuxbrew ]; then
+    echo "already set up (re-run with: sudo $D/fedora.sh)"
+  else
+    sudo "$D/fedora.sh"
+  fi
+fi
 
 if is_wsl && ! grep -q '^systemd=true' /etc/wsl.conf 2>/dev/null; then
   step "Enable systemd in /etc/wsl.conf (run 'wsl --shutdown' from Windows afterwards)"
@@ -38,9 +48,18 @@ brew unlink util-linux curl systemd >/dev/null 2>&1 || true
 
 step "uv tools"
 uv tool install 'harlequin[postgres,mysql]' >/dev/null 2>&1 || uv tool upgrade harlequin
+uv tool install poetry >/dev/null 2>&1 || uv tool upgrade poetry
+
+step "Rust (rustup)"
+if [ -x ~/.cargo/bin/rustup ]; then
+  echo "already installed (update with: rustup update)"
+else
+  curl --proto '=https' --tlsv1.2 -fsS https://sh.rustup.rs | sh -s -- -y --no-modify-path
+fi
 
 step "Starship"
-command -v starship >/dev/null || curl -sS https://starship.rs/install.sh | sh -s -- -y
+export PATH="$HOME/.local/bin:$PATH"
+command -v starship >/dev/null || { mkdir -p ~/.local/bin; curl -sS https://starship.rs/install.sh | sh -s -- -y -b ~/.local/bin; }
 
 step "ble.sh (bash line editor: autosuggestions, highlighting, transient prompt)"
 if [ -f ~/.local/share/blesh/ble.sh ]; then
@@ -65,6 +84,8 @@ fi
 step "Docker Engine"
 if command -v docker >/dev/null; then
   echo "already installed"
+elif ! command -v apt-get >/dev/null; then
+  echo "not on apt: installed by fedora.sh"
 else
   . /etc/os-release
   sudo install -m 0755 -d /etc/apt/keyrings
@@ -83,7 +104,7 @@ link "$D/bashrc"           ~/.bashrc
 link "$D/gitconfig"        ~/.gitconfig
 link "$D/gitignore_global" ~/.gitignore_global
 link "$D/starship.toml"    ~/.config/starship.toml
-link "$D/bin/wslview"      ~/.local/bin/wslview
+is_wsl && link "$D/bin/wslview" ~/.local/bin/wslview
 link "$D/blerc"            ~/.blerc
 link "$D/tmux.conf"        ~/.tmux.conf
 link "$D/lazygit/config.yml" ~/.config/lazygit/config.yml
@@ -133,6 +154,29 @@ if is_wsl; then
     echo "Windows Terminal font set (restart Terminal)"
   elif [ -n "$WT" ] && ! grep -q 'CaskaydiaCove Nerd Font' "$WT"; then
     echo "!! Set Windows Terminal font to 'CaskaydiaCove Nerd Font' manually (Settings > Defaults > Appearance)"
+  fi
+fi
+
+if ! is_wsl; then
+  step "Nerd Font + Konsole profile (native Linux)"
+  FONTDIR=~/.local/share/fonts/CaskaydiaCove
+  if ls "$FONTDIR"/CaskaydiaCoveNerdFont-Regular.ttf >/dev/null 2>&1; then
+    echo "font already installed"
+  else
+    tmp="$(mktemp -d)"
+    curl -fsSL -o "$tmp/f.zip" https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/CascadiaCode.zip
+    mkdir -p "$FONTDIR"; unzip -q -o "$tmp/f.zip" 'CaskaydiaCoveNerdFont-*.ttf' -d "$FONTDIR"
+    rm -rf "$tmp"; fc-cache -f
+  fi
+  # Plasma colour scheme (apply with: plasma-apply-colorscheme RosePine)
+  link "$D/plasma/RosePine.colors" ~/.local/share/color-schemes/RosePine.colors
+  if command -v konsole >/dev/null && [ ! -f ~/.local/share/konsole/Dotfiles.profile ]; then
+    mkdir -p ~/.local/share/konsole
+    ln -sfn "$D/konsole/RosePine.colorscheme" ~/.local/share/konsole/RosePine.colorscheme
+    printf '[Appearance]\nColorScheme=RosePine\nFont=CaskaydiaCove Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n\n[General]\nName=Dotfiles\nParent=FALLBACK/\n\n[Scrolling]\nHistoryMode=2\n' \
+      > ~/.local/share/konsole/Dotfiles.profile
+    kwriteconfig6 --file konsolerc --group 'Desktop Entry' --key DefaultProfile Dotfiles.profile
+    echo "Konsole default profile set to 'Dotfiles' (new windows)"
   fi
 fi
 
