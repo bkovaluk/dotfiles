@@ -162,8 +162,60 @@ if have eza; then
   alias la='eza -la --icons --git --group-directories-first'
   alias tree='eza --tree --icons'
 fi
+have eza && alias l='eza -1 --icons --group-directories-first' || alias l='ls -1F'
 have bat     && alias cat='bat --paging=never'
 have lazygit && alias lg=lazygit
+
+# Navigation
+alias ..='cd ..' ...='cd ../..' ....='cd ../../..'
+alias -- -='cd -'
+mkcd() { mkdir -p -- "$1" && cd -- "$1" || return; }
+
+# Shell
+alias c=clear h=history
+alias reload='exec bash'
+alias path='printf "%s\n" "${PATH//:/$'"'\\n'"'}"'
+alias mkdir='mkdir -pv'
+alias df='df -h' du='du -h' free='free -h'
+alias ports='ss -tulpn'
+alias myip='curl -fsS https://ifconfig.me; echo'
+have nvim && alias v=nvim vim=nvim
+have xdg-open && alias open=xdg-open
+
+# Git (gs/gc are real binaries — ghostscript, graphviz — hence gst/gcm)
+alias g=git
+alias gst='git status -sb'
+alias ga='git add' gaa='git add -A'
+alias gcm='git commit -m' gca='git commit --amend'
+alias gd='git diff' gds='git diff --staged'
+alias gco='git checkout' gsw='git switch' gb='git branch'
+alias gp='git push' gpf='git push --force-with-lease' gpl='git pull --rebase'
+alias gf='git fetch --all --prune'
+alias gl='git log --oneline --graph --decorate -20' gla='git log --oneline --graph --decorate --all'
+if [ -r /usr/share/bash-completion/completions/git ]; then
+  . /usr/share/bash-completion/completions/git
+  have __git_complete && __git_complete g __git_main
+fi
+
+# gh profiles: in a repo whose git config sets github.user (see ~/.gitconfig.personal),
+# run gh as that account; everywhere else gh uses its active account (work).
+gh() {
+  local u t
+  if [ "$1" != auth ] && u=$(git config --get github.user 2>/dev/null) && [ -n "$u" ] \
+     && t=$(command gh auth token --user "$u" 2>/dev/null) && [ -n "$t" ]; then
+    GH_TOKEN="$t" command gh "$@"
+  else
+    command gh "$@"
+  fi
+}
+
+# Containers / infra
+have docker && alias d=docker dps='docker ps' dco='docker compose'
+have terraform && { alias tf=terraform; complete -C "$(command -v terraform)" tf; }
+if have kubectl; then
+  alias kg='kubectl get' kgp='kubectl get pods' kd='kubectl describe' kl='kubectl logs -f'
+  alias kaf='kubectl apply -f' kx='kubectl exec -it'
+fi
 have assume && alias assume="source assume"   # granted: assume <profile>
 # Work-specific aliases (SSO session names, internal hosts) live in ~/.bashrc.local
 # AWS CLI auto-prompt: incomplete commands (e.g. `aws ec2`) open the interactive prompt.

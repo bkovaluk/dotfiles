@@ -35,8 +35,22 @@ usermod -aG docker "$U"
 step "Gaming: Steam, GameMode, MangoHud, Gamescope"
 try pkgs steam steam-devices gamemode mangohud gamescope
 
+step "Snapshots of / (snapper): hourly timeline + before/after every dnf transaction"
+# Roll back with Btrfs Assistant (GUI) or: snapper -c root undochange <pre>..<post>
+if [ "$(findmnt -no FSTYPE /)" = btrfs ]; then
+  try pkgs snapper btrfs-assistant libdnf5-plugin-actions
+  snapper list-configs | grep -q '^root ' || try snapper -c root create-config /
+  try snapper -c root set-config TIMELINE_LIMIT_HOURLY=5 TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_WEEKLY=2 \
+    TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0 NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=5
+  try install -m 644 "$(dirname "$(readlink -f "$0")")/snapper.actions" /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
+  try systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
+fi
+
 step "Flathub: full catalogue instead of Fedora's filtered subset"
 try flatpak remote-modify --system --no-filter --enable flathub
+
+step "ProtonUp-Qt (Flatpak): installs GE-Proton for Steam"
+try flatpak install -y --noninteractive --system flathub net.davidotek.pupgui2
 
 step "Desktop apps (Flatpak): Slack"
 try flatpak install -y --noninteractive --system flathub com.slack.Slack
