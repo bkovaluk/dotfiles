@@ -1,4 +1,4 @@
-# Installed by fedora.sh to /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
+# Installed by os/fedora.sh to /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
 # Takes a snapper pre/post snapshot pair of / around every dnf transaction.
 # Format: callback:package_filter:direction:options:command  (see libdnf5-actions(8))
 

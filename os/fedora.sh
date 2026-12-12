@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
 # Fedora (KDE) workstation: the root half of install.sh. Safe to re-run.
-#   sudo ./fedora.sh
+#   sudo os/fedora.sh
 # Repos, build tools, codecs, Docker, gaming, and a user-owned Homebrew prefix.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 U="${SUDO_USER:?run with sudo from your own account, not a root login}"
 F="$(rpm -E %fedora)"
-step() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
-# Optional steps warn instead of aborting the whole run
-try() { "$@" || printf '\033[1;33m!! skipped (failed): %s\033[0m\n' "$*"; }
+. "$(dirname "$(readlink -f "$0")")/../lib.sh"
 pkgs() { dnf install -y --skip-unavailable "$@"; }
 
 step "RPM Fusion (free + nonfree)"
@@ -39,20 +37,20 @@ step "Snapshots of / (snapper): hourly timeline + before/after every dnf transac
 # Roll back with Btrfs Assistant (GUI) or: snapper -c root undochange <pre>..<post>
 if [ "$(findmnt -no FSTYPE /)" = btrfs ]; then
   try pkgs snapper btrfs-assistant libdnf5-plugin-actions
-  snapper list-configs | grep -q '^root ' || try snapper -c root create-config /
+  grep -q '^root ' <<<"$(snapper list-configs 2>/dev/null)" || try snapper -c root create-config /
   try snapper -c root set-config TIMELINE_LIMIT_HOURLY=5 TIMELINE_LIMIT_DAILY=7 TIMELINE_LIMIT_WEEKLY=2 \
     TIMELINE_LIMIT_MONTHLY=0 TIMELINE_LIMIT_YEARLY=0 NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=5
-  try install -m 644 "$(dirname "$(readlink -f "$0")")/snapper.actions" /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
+  try install -m 644 "$DOTFILES/etc/snapper.actions" /etc/dnf/libdnf5-plugins/actions.d/snapper.actions
   try systemctl enable --now snapper-timeline.timer snapper-cleanup.timer
 fi
 
 step "Gaming tuning: sched-ext scheduler for games, ntsync, sysctls"
 # The CachyOS extras that work on Fedora's own signed kernel (no kernel swap, Secure Boot stays on).
 # scx-scheds comes from the CachyOS addons COPR; GameMode starts scx_lavd per game (gamemode/gamemode.ini).
-HERE="$(dirname "$(readlink -f "$0")")"
 try dnf -y copr enable bieszczaders/kernel-cachyos-addons
 try pkgs scx-scheds scx-tools-git
-try install -m 644 "$HERE/etc/90-gaming.conf" /etc/sysctl.d/90-gaming.conf
+try install -m 644 "$DOTFILES/etc/90-gaming.conf" /etc/sysctl.d/90-gaming.conf
+try install -m 644 "$DOTFILES/etc/91-zram-swap.conf" /etc/sysctl.d/91-zram-swap.conf
 try sysctl -q --system
 # ntsync: kernel-side Windows synchronisation primitives, used by recent Proton builds
 echo ntsync > /etc/modules-load.d/ntsync.conf
@@ -75,4 +73,4 @@ step "Firmware updates available (apply with: fwupdmgr update)"
 try fwupdmgr refresh --force >/dev/null 2>&1
 fwupdmgr get-updates 2>/dev/null || echo "none pending"
 
-step "Done — reboot once (new kernel, docker group), then run ./install.sh as $U"
+step "Done — reboot once (new kernel, docker group), then run ~/dotfiles/install.sh as $U"

@@ -1,6 +1,6 @@
 # dotfiles
 
-Ubuntu-on-WSL or Fedora KDE workstation: bash + starship (pastel-powerline), git + delta, AWS/K8s/Terraform tooling.
+Ubuntu-on-WSL, Fedora KDE or CachyOS KDE workstation: bash + starship (pastel-powerline), git + delta, AWS/K8s/Terraform tooling.
 
 ## New machine
 
@@ -13,12 +13,28 @@ git clone <this repo> ~/dotfiles && ~/dotfiles/install.sh
 Docker Engine, symlinks the dotfiles, and on WSL installs CaskaydiaCove Nerd Font
 and sets it as the Windows Terminal default.
 
-On Fedora, `install.sh` first runs `fedora.sh` (the root half: RPM Fusion, build tools,
+On Fedora, `install.sh` first runs `os/fedora.sh` (the root half: RPM Fusion, build tools,
 codecs, Docker, Steam and gaming tools, Slack, a user-owned Homebrew prefix), then installs
 the Nerd Font locally and creates a Rosé Pine Konsole profile. Inside a Plasma session it
 also runs `plasma/apply.sh` once: Rosé Pine colours, Papirus-Dark icons, Night Light, a floating
 dock plus a slim top bar (`plasma/layout.js`), and the Depth wallpaper. `plasma/apply.sh --force`
 re-applies it, replacing the current panels.
+
+On CachyOS, it runs `os/cachyos.sh` instead. That script does the same jobs with pacman and skips
+what CachyOS already ships (its kernel, ntsync, zram and sysctl tuning, pacman.conf tweaks):
+
+- Native first: the Brewfile's CLI tools come from pacman (CachyOS builds them for your CPU), paru
+  adds `timg` from the AUR (`AUR=` in `os/cachyos.sh`), uv adds mycli. Homebrew stays only for
+  `Brewfile.arch`: granted and acli, whose vendors maintain the taps.
+- Snapshots use `snap-pac` and appear in the boot menu (`limine-snapper-sync`, or `grub-btrfs` on GRUB).
+- Gaming: `cachyos-gaming-meta` (proton-cachyos, wine-cachyos, umu), Steam, GameMode, MangoHud,
+  Gamescope, ProtonUp-Qt, `scx-manager`. The Steam launch option is
+  `game-performance gamemoderun mangohud %command%`.
+- Also: fastest mirrors (`cachyos-rate-mirrors`), weekly cache cleanup (`paccache.timer`), and
+  `paru/paru.conf` linked to `~/.config/paru/paru.conf`.
+
+It refuses to run from the live ISO. `os/cachyos.sh --check` (no root, no changes) checks that every
+package it installs still exists in the repos or the AUR. CI runs that check weekly, plus shellcheck on every script.
 
 ## What's here
 
@@ -31,11 +47,16 @@ re-applies it, replacing the current panels.
 | `bin/wslview`      | `~/.local/bin/wslview`     |
 | `blerc`            | `~/.blerc` (ble.sh)          |
 | `claude/skills/*` | `~/.claude/skills/*` (diagram, slides) |
-| `Brewfile`         | `brew bundle` package list |
+| `paru/paru.conf`   | `~/.config/paru/paru.conf` (CachyOS) |
+| `Brewfile`         | `brew bundle` package list (WSL, Fedora) |
+| `Brewfile.arch`    | `brew bundle` package list (CachyOS: vendor taps only) |
+| `install.sh`       | entry point; `lib.sh` holds helpers shared with `os/*.sh` |
+| `os/fedora.sh`, `os/cachyos.sh` | the root half of the setup for each distro |
 
-Fedora extras: `gamemode/gamemode.ini` (→ `~/.config/gamemode.ini`) switches games launched with
-`gamemoderun` onto the `scx_lavd` scheduler; `etc/90-gaming.conf` and `snapper.actions` are
-installed system-wide by `fedora.sh`. `lsi` shows a folder's pictures as thumbnails in the terminal.
+Gaming and system extras: `gamemode/gamemode.ini` (→ `~/.config/gamemode.ini`) switches games
+launched with `gamemoderun` onto the `scx_lavd` scheduler. The `os/*.sh` scripts install some files
+system-wide: `etc/90-gaming.conf` (both), `etc/91-zram-swap.conf` and `etc/snapper.actions` (Fedora
+only). `lsi` shows a folder's pictures as thumbnails in the terminal.
 
 Untracked, per machine: `~/.gitconfig.local` (name/email), `~/.bashrc.local` (secrets, overrides).
 
@@ -53,6 +74,7 @@ Untracked, per machine: `~/.gitconfig.local` (name/email), `~/.bashrc.local` (se
 ## Updating
 
 ```bash
-brew bundle dump --file=~/dotfiles/Brewfile --force --tap --formula   # after brew install
+brew bundle dump --file=~/dotfiles/Brewfile --force --tap --formula   # after brew install (WSL/Fedora)
+# CachyOS: add new CLI tools to CLI= (or AUR=) in os/cachyos.sh, and to the Brewfile to keep both in step
 cd ~/dotfiles && git add -A && git commit -m "..."
 ```

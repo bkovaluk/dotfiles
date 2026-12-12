@@ -1,0 +1,25 @@
+# Lint every script, and check that every package os/cachyos.sh installs still exists
+# in the CachyOS repos (catches renames before a fresh install trips on them).
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"   # weekly: packages get renamed or dropped upstream
+  workflow_dispatch:
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck --severity=warning --shell=bash bashrc install.sh lib.sh os/*.sh plasma/apply.sh bin/check-banned-words
+
+  cachyos-packages:
+    runs-on: ubuntu-latest
+    container: cachyos/cachyos:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pacman -Sy --noconfirm
+      - run: os/cachyos.sh --check

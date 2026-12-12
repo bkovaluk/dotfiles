@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Bootstrap a new Ubuntu/WSL or Fedora workstation from this repo. Safe to re-run.
-# On Fedora the root-only setup lives in fedora.sh (run automatically if needed).
+# Bootstrap a new Ubuntu/WSL, Fedora or CachyOS workstation from this repo. Safe to re-run.
+# On Fedora/CachyOS the root-only setup lives in os/fedora.sh / os/cachyos.sh (run automatically if needed).
 #   ./install.sh                 # everything
 #   NOPASSWD_SUDO=1 ./install.sh # also enable passwordless sudo for $USER
 set -euo pipefail
-D="$(cd "$(dirname "$0")" && pwd)"
-step() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
-is_wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
+. "$(dirname "$(readlink -f "$0")")/lib.sh"
+D="$DOTFILES"
+OS="$(os_id)"
 
 if [ "${NOPASSWD_SUDO:-0}" = 1 ]; then
   step "Passwordless sudo"
@@ -14,17 +14,26 @@ if [ "${NOPASSWD_SUDO:-0}" = 1 ]; then
   sudo chmod 440 "/etc/sudoers.d/$USER" && sudo visudo -c >/dev/null
 fi
 
-if command -v apt-get >/dev/null; then
+if [ "$OS" = debian ]; then
   step "apt basics"
   sudo apt-get update -qq
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential curl git unzip librsvg2-bin fonts-inter
-elif command -v dnf >/dev/null; then
-  step "Fedora system packages (fedora.sh)"
+elif [ "$OS" = fedora ]; then
+  step "Fedora system packages (os/fedora.sh)"
   if rpm -q gcc make moby-engine >/dev/null 2>&1 && [ -w /home/linuxbrew/.linuxbrew ]; then
-    echo "already set up (re-run with: sudo $D/fedora.sh)"
+    echo "already set up (re-run with: sudo $D/os/fedora.sh)"
   else
-    sudo "$D/fedora.sh"
+    sudo "$D/os/fedora.sh"
   fi
+elif [ "$OS" = cachyos ]; then
+  step "CachyOS system packages (os/cachyos.sh)"
+  if pacman -Q base-devel docker go-yq >/dev/null 2>&1 && [ -w /home/linuxbrew/.linuxbrew ]; then
+    echo "already set up (re-run with: sudo $D/os/cachyos.sh)"
+  else
+    sudo "$D/os/cachyos.sh"
+  fi
+  step "AUR packages (paru)"
+  "$D/os/cachyos.sh" --aur
 fi
 
 if is_wsl && ! grep -q '^systemd=true' /etc/wsl.conf 2>/dev/null; then
@@ -41,7 +50,8 @@ if [ ! -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
   NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
 eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
-brew bundle --file="$D/Brewfile"
+# On CachyOS pacman/AUR provide the tools; brew only adds the vendor taps
+if [ "$OS" = cachyos ]; then brew bundle --file="$D/Brewfile.arch"; else brew bundle --file="$D/Brewfile"; fi
 
 # Brew deps that would shadow Ubuntu's own tools (curl, mount, kill, ...)
 brew unlink util-linux curl systemd >/dev/null 2>&1 || true
@@ -49,9 +59,11 @@ brew unlink util-linux curl systemd >/dev/null 2>&1 || true
 step "uv tools"
 uv tool install 'harlequin[postgres,mysql]' >/dev/null 2>&1 || uv tool upgrade harlequin
 uv tool install poetry >/dev/null 2>&1 || uv tool upgrade poetry
+# mycli comes from the Brewfile elsewhere; on Arch uv keeps it off the system Python
+if [ "$OS" = cachyos ]; then uv tool install mycli >/dev/null 2>&1 || uv tool upgrade mycli; fi
 
 step "Rust (rustup)"
-if [ -x ~/.cargo/bin/rustup ]; then
+if command -v rustup >/dev/null || [ -x ~/.cargo/bin/rustup ]; then
   echo "already installed (update with: rustup update)"
 else
   curl --proto '=https' --tlsv1.2 -fsS https://sh.rustup.rs | sh -s -- -y --no-modify-path
@@ -84,8 +96,8 @@ fi
 step "Docker Engine"
 if command -v docker >/dev/null; then
   echo "already installed"
-elif ! command -v apt-get >/dev/null; then
-  echo "not on apt: installed by fedora.sh"
+elif [ "$OS" != debian ]; then
+  echo "not on apt: installed by os/$OS.sh"
 else
   . /etc/os-release
   sudo install -m 0755 -d /etc/apt/keyrings
@@ -99,7 +111,6 @@ else
 fi
 
 step "Symlink dotfiles (existing files backed up as *.bak)"
-link() { mkdir -p "$(dirname "$2")"; [ -e "$2" ] && [ ! -L "$2" ] && mv "$2" "$2.bak"; ln -sfn "$1" "$2"; echo "  $2 -> $1"; }
 link "$D/bashrc"           ~/.bashrc
 link "$D/gitconfig"        ~/.gitconfig
 link "$D/gitignore_global" ~/.gitignore_global
@@ -110,7 +121,9 @@ link "$D/tmux.conf"        ~/.tmux.conf
 link "$D/lazygit/config.yml" ~/.config/lazygit/config.yml
 link "$D/bat/themes"       ~/.config/bat/themes
 link "$D/k9s/skins"        ~/.config/k9s/skins
+[ "$OS" = cachyos ] && link "$D/paru/paru.conf" ~/.config/paru/paru.conf
 bat cache --build >/dev/null
+[ "$OS" = cachyos ] && { tldr --update >/dev/null 2>&1 || true; }   # tealdeer starts with an empty cache
 # k9s and btop rewrite their own config files, so seed them instead of linking
 [ -f ~/.config/k9s/config.yaml ] || printf 'k9s:\n  ui:\n    skin: rose-pine\n' > ~/.config/k9s/config.yaml
 mkdir -p ~/.config/btop
@@ -160,7 +173,7 @@ fi
 if ! is_wsl; then
   step "Nerd Font + Konsole profile (native Linux)"
   FONTDIR=~/.local/share/fonts/CaskaydiaCove
-  if ls "$FONTDIR"/CaskaydiaCoveNerdFont-Regular.ttf >/dev/null 2>&1; then
+  if ls "$FONTDIR"/CaskaydiaCoveNerdFont-Regular.ttf >/dev/null 2>&1 || grep -q 'CaskaydiaCove Nerd Font' <<<"$(fc-list)"; then
     echo "font already installed"
   else
     tmp="$(mktemp -d)"

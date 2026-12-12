@@ -17,7 +17,8 @@ fi
 cp -f ~/.config/plasma-org.kde.plasma.desktop-appletsrc ~/.config/plasma-org.kde.plasma.desktop-appletsrc.before-dotfiles 2>/dev/null || true
 plasma-apply-colorscheme RosePine >/dev/null 2>&1 || echo "  colour scheme RosePine not found (install.sh links it)"
 if [ -d /usr/share/icons/Papirus-Dark ]; then
-  /usr/libexec/plasma-changeicons Papirus-Dark >/dev/null 2>&1 || kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
+  { /usr/libexec/plasma-changeicons Papirus-Dark || /usr/lib/plasma-changeicons Papirus-Dark; } >/dev/null 2>&1 \
+    || kwriteconfig6 --file kdeglobals --group Icons --key Theme Papirus-Dark
 fi
 kwriteconfig6 --file kwinrc --group NightColor --key Active true
 "$QDBUS" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true

@@ -1,0 +1,8 @@
+# Arch/CachyOS: only tools whose vendor maintains a brew tap (the AUR has single-maintainer
+# repackages of these). Everything else is native: pacman/AUR via os/cachyos.sh.
+tap "common-fate/granted"
+tap "atlassian/acli"
+# The easiest way to access your cloud.
+brew "common-fate/granted/granted", trusted: true
+# Atlassian CLI (Jira, Confluence)
+brew "atlassian/acli/acli", trusted: true
