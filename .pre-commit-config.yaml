@@ -22,4 +22,4 @@ repos:
         name: shellcheck
         entry: shellcheck --severity=warning --shell=bash
         language: system
-        files: ^(bashrc|install\.sh|bin/[^.]+)$
+        files: ^(bashrc|install\.sh|lib\.sh|os/.*\.sh|plasma/apply\.sh|bin/[^.]+)$

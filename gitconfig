@@ -31,10 +31,10 @@
 	conflictStyle = zdiff3
 [credential "https://github.com"]
 	helper = 
-	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper = 
-	helper = !/home/linuxbrew/.linuxbrew/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [include]
 	path = ~/.gitconfig.local
 # This repo is public and personal: commit under the personal identity, whatever

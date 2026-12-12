@@ -167,7 +167,7 @@ have bat     && alias cat='bat --paging=never'
 have lazygit && alias lg=lazygit
 # lsi [files or dirs]: ls for pictures — a grid of thumbnails with file names, right in the terminal
 lsi() {
-  have timg || { echo "lsi needs timg (sudo dnf install timg)"; return 1; }
+  have timg || { echo "lsi needs timg (dnf install timg / paru -S timg)"; return 1; }
   local args=() a
   for a in "${@:-.}"; do
     if [ -d "$a" ]; then
