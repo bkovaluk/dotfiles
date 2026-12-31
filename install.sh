@@ -7,6 +7,7 @@ set -euo pipefail
 . "$(dirname "$(readlink -f "$0")")/lib.sh"
 D="$DOTFILES"
 OS="$(os_id)"
+LOGIN_SHELL="$(login_shell)"   # fish on CachyOS, bash elsewhere (lib.sh)
 
 if [ "${NOPASSWD_SUDO:-0}" = 1 ]; then
   step "Passwordless sudo"
@@ -73,14 +74,16 @@ step "Starship"
 export PATH="$HOME/.local/bin:$PATH"
 command -v starship >/dev/null || { mkdir -p ~/.local/bin; curl -sS https://starship.rs/install.sh | sh -s -- -y -b ~/.local/bin; }
 
-step "ble.sh (bash line editor: autosuggestions, highlighting, transient prompt)"
-if [ -f ~/.local/share/blesh/ble.sh ]; then
-  echo "already installed (update with: ble-update)"
-else
-  tmp="$(mktemp -d)"
-  curl -fsSL https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar -xJf - -C "$tmp"
-  bash "$tmp/ble-nightly/ble.sh" --install ~/.local/share
-  rm -rf "$tmp"
+if [ "$LOGIN_SHELL" = bash ]; then
+  step "ble.sh (bash line editor: autosuggestions, highlighting, transient prompt)"
+  if [ -f ~/.local/share/blesh/ble.sh ]; then
+    echo "already installed (update with: ble-update)"
+  else
+    tmp="$(mktemp -d)"
+    curl -fsSL https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar -xJf - -C "$tmp"
+    bash "$tmp/ble-nightly/ble.sh" --install ~/.local/share
+    rm -rf "$tmp"
+  fi
 fi
 
 step "StrongDM CLI (sdm) — WSL is unofficial but works with systemd"
@@ -111,12 +114,13 @@ else
 fi
 
 step "Symlink dotfiles (existing files backed up as *.bak)"
-link "$D/bashrc"           ~/.bashrc
+link "$D/bashrc"           ~/.bashrc   # everywhere, so bash still works when it isn't the login shell
+[ "$LOGIN_SHELL" = fish ] && link "$D/fish/config.fish" ~/.config/fish/config.fish
 link "$D/gitconfig"        ~/.gitconfig
 link "$D/gitignore_global" ~/.gitignore_global
 link "$D/starship.toml"    ~/.config/starship.toml
 is_wsl && link "$D/bin/wslview" ~/.local/bin/wslview
-link "$D/blerc"            ~/.blerc
+[ "$LOGIN_SHELL" = bash ] && link "$D/blerc" ~/.blerc
 link "$D/tmux.conf"        ~/.tmux.conf
 link "$D/lazygit/config.yml" ~/.config/lazygit/config.yml
 link "$D/bat/themes"       ~/.config/bat/themes
@@ -144,6 +148,12 @@ jq '.statusLine = {"type":"command","command":"starship statusline claude-code",
 # Commit checks for this repo: private-name guard, secret scan, shellcheck
 (cd "$D" && pre-commit install -t pre-commit -t commit-msg >/dev/null) && echo "  pre-commit hooks installed in $D"
 touch ~/.bashrc.local
+[ "$LOGIN_SHELL" = fish ] && touch ~/.config/fish/local.fish
+
+if [ "$LOGIN_SHELL" = fish ] && [ "$(basename "$(getent passwd "$USER" | cut -d: -f7)")" != fish ]; then
+  step "Make fish the login shell"
+  sudo usermod -s "$(command -v fish)" "$USER"
+fi
 
 if is_wsl; then
   step "Nerd Font + Windows Terminal (Windows side)"
@@ -213,7 +223,7 @@ Next:
   - fill in ~/.gitconfig.personal (identity used for commits in this repo)
   - list words that must never be committed in ~/.config/dotfiles/banned-words
   - gh auth login && gh auth setup-git
-  - sdm login   (set SDM_EMAIL in ~/.bashrc.local to skip the prompt)
+  - sdm login   (set SDM_EMAIL in ~/.bashrc.local, or ~/.config/fish/local.fish on CachyOS, to skip the prompt)
   - AWS: create ~/.aws/config with your sso-session, then 'aws sso login --sso-session <name>'
   - open a new terminal (docker group + shell config)
 MSG

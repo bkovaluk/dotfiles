@@ -13,5 +13,7 @@ os_id() {
   elif command -v apt-get >/dev/null; then echo debian
   else echo unknown; fi
 }
+# The shell each OS is set up for: fish on CachyOS (its default), bash everywhere else
+login_shell() { if [ "$(os_id)" = cachyos ]; then echo fish; else echo bash; fi; }
 # Symlink $1 to $2, moving a real file already at $2 aside as $2.bak
 link() { mkdir -p "$(dirname "$2")"; [ -e "$2" ] && [ ! -L "$2" ] && mv "$2" "$2.bak"; ln -sfn "$1" "$2"; echo "  $2 -> $1"; }

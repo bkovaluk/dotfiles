@@ -16,6 +16,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: shellcheck --severity=warning --shell=bash bashrc install.sh lib.sh os/*.sh plasma/apply.sh bin/check-banned-words
 
+  fish-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fish
+      - run: fish --no-execute fish/config.fish
+
   cachyos-packages:
     runs-on: ubuntu-latest
     container: cachyos/cachyos:latest
