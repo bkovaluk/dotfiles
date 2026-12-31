@@ -14,7 +14,7 @@ BASE=(base-devel clang lld cmake pkgconf openssl python rustup
   curl file git git-lfs unzip neovim wl-clipboard distrobox librsvg
   inter-font papirus-icon-theme ttf-cascadia-code-nerd pacman-contrib paru fwupd flatpak)
 # The Brewfile's tools, native (Brewfile name in brackets where it differs)
-CLI=(starship aws-cli-v2 bat btop direnv eza fd fzf github-cli git-delta helm httpie jq
+CLI=(fish starship aws-cli-v2 bat btop direnv eza fd fzf github-cli git-delta helm httpie jq
   k9s kubectx kubectl lazygit postgresql-libs mariadb-clients nodejs npm pgcli pre-commit
   tealdeer uv valkey go-yq zoxide terraform tflint stern atuin shellcheck shfmt gitleaks azure-cli)
 # [libpq -> postgresql-libs] [mysql-client -> mariadb-clients] [tlrc -> tealdeer] [yq -> go-yq]

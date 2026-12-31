@@ -1,6 +1,6 @@
 # dotfiles
 
-Ubuntu-on-WSL, Fedora KDE or CachyOS KDE workstation: bash + starship (pastel-powerline), git + delta, AWS/K8s/Terraform tooling.
+Ubuntu-on-WSL, Fedora KDE or CachyOS KDE workstation: bash (fish on CachyOS) + starship (pastel-powerline), git + delta, AWS/K8s/Terraform tooling.
 
 ## New machine
 
@@ -19,6 +19,9 @@ the Nerd Font locally and creates a Rosé Pine Konsole profile. Inside a Plasma 
 also runs `plasma/apply.sh` once: Rosé Pine colours, Papirus-Dark icons, Night Light, a floating
 dock plus a slim top bar (`plasma/layout.js`), and the Depth wallpaper. `plasma/apply.sh --force`
 re-applies it, replacing the current panels.
+
+The shell follows the OS: CachyOS gets fish (its default), the others bash. `login_shell` in `lib.sh`
+decides. `fish/config.fish` and `bashrc` hold the same aliases and functions, so change both together.
 
 On CachyOS, it runs `os/cachyos.sh` instead. That script does the same jobs with pacman and skips
 what CachyOS already ships (its kernel, ntsync, zram and sysctl tuning, pacman.conf tweaks):
@@ -41,11 +44,12 @@ package it installs still exists in the repos or the AUR. CI runs that check wee
 | File               | Linked to                  |
 |--------------------|----------------------------|
 | `bashrc`           | `~/.bashrc`                |
+| `fish/config.fish` | `~/.config/fish/config.fish` (CachyOS) |
 | `gitconfig`        | `~/.gitconfig`             |
 | `gitignore_global` | `~/.gitignore_global`      |
 | `starship.toml`    | `~/.config/starship.toml`  |
 | `bin/wslview`      | `~/.local/bin/wslview`     |
-| `blerc`            | `~/.blerc` (ble.sh)          |
+| `blerc`            | `~/.blerc` (ble.sh, bash only) |
 | `claude/skills/*` | `~/.claude/skills/*` (diagram, slides) |
 | `paru/paru.conf`   | `~/.config/paru/paru.conf` (CachyOS) |
 | `Brewfile`         | `brew bundle` package list (WSL, Fedora) |
@@ -58,7 +62,8 @@ launched with `gamemoderun` onto the `scx_lavd` scheduler. The `os/*.sh` scripts
 system-wide: `etc/90-gaming.conf` (both), `etc/91-zram-swap.conf` and `etc/snapper.actions` (Fedora
 only). `lsi` shows a folder's pictures as thumbnails in the terminal.
 
-Untracked, per machine: `~/.gitconfig.local` (name/email), `~/.bashrc.local` (secrets, overrides).
+Untracked, per machine: `~/.gitconfig.local` (name/email), `~/.bashrc.local` or
+`~/.config/fish/local.fish` (secrets, overrides).
 
 ## Handy
 
@@ -69,7 +74,7 @@ Untracked, per machine: `~/.gitconfig.local` (name/email), `~/.bashrc.local` (se
 - `sdm login`, `sdm status`, `sdm connect <resource>` — StrongDM; `sdm k8s update-config` refreshes ~/.kube/config (then `kctx` to pick)
 - `k`, `kctx`, `kns`, `k9s` — Kubernetes; `lg` — lazygit
 - `wslview <url|file>` — open in Windows
-- `→` accepts a ble.sh autosuggestion; old prompts collapse to `❯`; right side shows duration, exit code, AWS, k8s, time
+- `→` accepts an autosuggestion; old prompts collapse to `❯`; right side shows duration, exit code, AWS, k8s, time
 
 ## Updating
 
