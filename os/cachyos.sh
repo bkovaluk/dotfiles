@@ -87,7 +87,7 @@ step "Gaming: Steam, proton-cachyos, GameMode, MangoHud, Gamescope, sched-ext"
 try pkgs "${GAMING[@]}"
 # game-performance (from cachyos-settings) holds the performance power profile through this
 try systemctl enable --now power-profiles-daemon
-# scx_loader is started on demand over D-Bus by scxctl (gamemode/gamemode.ini) and scx-manager
+# GameMode switches scheduler with scxcli (gamemode/gamemode.ini); scx-manager uses scx_loader, over D-Bus
 try install -m 644 "$DOTFILES/etc/90-gaming.conf" /etc/sysctl.d/90-gaming.conf
 try sysctl -q --system
 getent group gamemode >/dev/null && usermod -aG gamemode "$U"
